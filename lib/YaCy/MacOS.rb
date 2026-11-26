@@ -8,6 +8,7 @@ require 'YaCy/Download'
 require 'YaCy/Homebrew'
 require 'YaCy/Java'
 require 'YaCy/Process'
+require 'YaCy/Release'
 require 'Kernel/require_gem'
 require 'Kernel/run'
 
@@ -20,6 +21,7 @@ module YaCy
     include YaCy::Java
     include YaCy::Adoptium
     include YaCy::Process
+    include YaCy::Release
     extend self
 
     def java_sources

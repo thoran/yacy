@@ -2,7 +2,7 @@
 # yacy
 
 # 20261126
-# 0.10.0
+# 0.11.0
 
 lib_dir = File.expand_path(File.join('..', '..', 'lib'), __FILE__)
 $LOAD_PATH.unshift(lib_dir) unless $LOAD_PATH.include?(lib_dir)
@@ -47,6 +47,7 @@ def usage
   puts "  install    Install YaCy, and Java for it, unless they're installed"
   puts "  start      Start YaCy, unless it's running"
   puts "  stop       Stop YaCy, where it's running"
+  puts "  upgrade    Replace YaCy, keeping its DATA, where download.yacy.net has a newer one, and start it again where it was running"
   puts "  uninstall  Stop YaCy and remove it, keeping its DATA unless --data, and Adoptium's JRE on Linux unless --jre=keep"
   puts
   puts "Options:"
@@ -75,7 +76,7 @@ rescue OptionParser::ParseError => e
 end
 
 def subcommands
-  %w{install start stop uninstall}
+  %w{install start stop upgrade uninstall}
 end
 
 def subcommand
@@ -208,6 +209,18 @@ def remove_yacy_downloads
   platform.remove_yacy_downloads
 end
 
+def newer_yacy_available?
+  platform.newer_yacy_available?
+end
+
+def give_yacy_upgrade
+  platform.give_yacy_upgrade
+end
+
+def give_yacy_latest
+  platform.give_yacy_latest
+end
+
 def check_yacy_installed
   abort("YaCy isn't installed. Run yacy, or yacy install.") unless yacy_installed?
 end
@@ -225,6 +238,21 @@ end
 
 def stop
   stop_yacy if yacy_running?
+end
+
+# YaCy is replaced, keeping its DATA, and started again where it was running.
+def upgrade_yacy
+  running = yacy_running?
+  give_yacy_upgrade
+  stop_yacy if running
+  remove_yacy
+  install_yacy
+  start_yacy if running
+end
+
+def upgrade
+  check_yacy_installed
+  newer_yacy_available? ? upgrade_yacy : give_yacy_latest
 end
 
 def uninstall
@@ -257,6 +285,7 @@ def main
   when 'install'; install
   when 'start'; start
   when 'stop'; stop
+  when 'upgrade'; upgrade
   when 'uninstall'; uninstall
   else install_start_and_open
   end

@@ -2,7 +2,22 @@
 
 ## 20261126
 
-0.10.0: + yacy uninstall, which removes YaCy, keeping its DATA unless --data.
+0.11.0: + upgrade subcommand, which replaces YaCy where download.yacy.net has a newer one, keeping its DATA.
+
+1. + YaCy::Release: installed_yacy_release(), the ReleaseStub in YaCy's own defaults/yacyBuild.properties; latest_yacy_release(), the latest download's name less its extension; newer_yacy_available?(), comparing them by version, then by when built.
+2. + YaCy::Release.yacy_release_name(), give_yacy_upgrade(), give_yacy_latest(): They say from which release YaCy is upgraded to which, or that nothing newer is on download.yacy.net.
+3. ~ YaCy::MacOS, YaCy::Linux: + include YaCy::Release.
+4. ~ bin/yacy: + upgrade(), run by the subcommand upgrade, which stops where YaCy isn't installed; + upgrade_yacy(): It stops YaCy where it's running, removes it, keeping its DATA, installs the latest, and starts it again where it was running.
+5. ~ bin/yacy: + newer_yacy_available?(), give_yacy_upgrade(), give_yacy_latest(), each taken by platform().
+6. ~ bin/yacy: usage(): + upgrade.
+7. + test/YaCy/Release_test.rb: Reading the release installed, naming the latest, and comparing them are tested.
+8. ~ CHANGELOG: 0.10.0's summary line names the uninstall subcommand, as this one does the upgrade subcommand.
+9. ~ README.md: Usage: + upgrade. Installation: + YaCy::Release. Notes: What yacy upgrade compares, removes, keeps and starts again. Tests: + Release_test.rb.
+10. ~ ROADMAP.md: Commands: upgrade is among the subcommands, rather than still to come.
+11. ~ bin/yacy: /0.10.0/0.11.0/
+
+
+0.10.0: + uninstall subcommand, which removes YaCy, keeping its DATA unless --data.
 
 1. + YaCy::MacOS.remove_yacy(), remove_yacy_data(): They remove YaCy.app, and net.yacy.YaCy, which holds its DATA.
 2. + YaCy::Linux.remove_yacy(): It removes all of yacy_dir but DATA, which is within it. + remove_yacy_data(): It removes yacy_dir.

@@ -12,7 +12,7 @@ YaCy runs on Java 17 or later, and ships for macOS as a disk image and for Linux
 4. Starts YaCy, unless it's running already, and waits until YaCy answers on its port, for up to two minutes. On macOS it opens `YaCy.app`. On Linux it runs YaCy's `startYACY.sh`, which starts YaCy in the background. YaCy opens its page, `browserPopUpPage` in its `DATA/SETTINGS/yacy.conf`, in the default browser as it starts, unless `browserPopUpTrigger` there is `false`.
 5. Where YaCy was running already, or doesn't open its own page, opens the same page, http://localhost:8090/index.html unless YaCy's settings give another port or page: with `open` on macOS, and with `xdg-open` on Linux. Where the page couldn't be seen, on Linux with no display, as on a server, or on a Mac reached over SSH, whose page would open on the Mac's own screen, it gives YaCy's address instead, whether or not YaCy opens its own page.
 
-Run again once YaCy is running, it only opens its page. Installing, starting, stopping and uninstalling may each be done alone, as under Usage.
+Run again once YaCy is running, it only opens its page. Installing, starting, stopping, upgrading and uninstalling may each be done alone, as under Usage.
 
 ### Java
 
@@ -58,7 +58,7 @@ $ sudo apk add ruby ruby-nokogiri
 $ git clone https://github.com/thoran/yacy.git
 ```
 
-The script puts its own `../lib` on the load path, so a clone kept whole is all it needs. `lib/YaCy` holds the steps, those for macOS in `YaCy::MacOS` and those for Linux in `YaCy::Linux`, each with the same steps, and what both share in `YaCy::Download`, `YaCy::Homebrew`, `YaCy::Java`, `YaCy::Adoptium` and `YaCy::Process`. On Linux, `lib/Linux` holds `Linux::PackageManager`, and `lib/Tarball.rb` holds `Tarball`, which need nothing beyond Ruby's standard library.
+The script puts its own `../lib` on the load path, so a clone kept whole is all it needs. `lib/YaCy` holds the steps, those for macOS in `YaCy::MacOS` and those for Linux in `YaCy::Linux`, each with the same steps, and what both share in `YaCy::Download`, `YaCy::Homebrew`, `YaCy::Java`, `YaCy::Adoptium`, `YaCy::Process` and `YaCy::Release`. On Linux, `lib/Linux` holds `Linux::PackageManager`, and `lib/Tarball.rb` holds `Tarball`, which need nothing beyond Ruby's standard library.
 
 ### Or, via Homebrew
 
@@ -86,6 +86,7 @@ $ yacy/bin/yacy --java=homebrew --install-homebrew
 $ yacy/bin/yacy --java=/opt/jdk-21/bin/java
 $ yacy/bin/yacy install
 $ yacy/bin/yacy stop
+$ yacy/bin/yacy upgrade
 $ yacy/bin/yacy uninstall
 $ yacy/bin/yacy uninstall --data
 $ yacy/bin/yacy uninstall --jre=remove
@@ -98,6 +99,7 @@ Subcommands:
 install    Install YaCy, and Java for it, unless they're installed
 start      Start YaCy, unless it's running
 stop       Stop YaCy, where it's running
+upgrade    Replace YaCy, keeping its DATA, where download.yacy.net has a newer one, and start it again where it was running
 uninstall  Stop YaCy and remove it, keeping its DATA unless --data, and Adoptium's JRE on Linux unless --jre=keep
 ```
 
@@ -123,7 +125,7 @@ Each command it runs is printed as it runs.
 On macOS:
 
 1. Where asked, enter the password you log in to your computer with. Only `--java=macports` asks, `sudo` installing MacPorts' Java.
-2. YaCy's disk image isn't signed, so the first time, macOS may say it could not verify "YaCy.app". Click Done and run `yacy` again, which will then only start YaCy. If it is still blocked, open System Settings > Privacy & Security, click Open Anyway beside the message about "YaCy.app", and run `yacy` again.
+2. YaCy's disk image isn't signed, so the first time, macOS may say it could not verify "YaCy.app". Click Done and run `yacy` again, which will then only start YaCy. If it is still blocked, open System Settings > Privacy & Security, click Open Anyway beside the message about "YaCy.app", and run `yacy` again. The same may happen with each YaCy `yacy upgrade` installs.
 3. Where asked whether to allow "java" to find devices on local networks, Don't Allow is fine, unless YaCy is to index or find peers on your own network.
 4. To stop YaCy, run `yacy stop`.
 
@@ -142,7 +144,8 @@ On Linux:
 5. On macOS, YaCy is found to be installed where `YaCy.app` is in `~/Applications` or `/Applications`, wherever it came from. On Linux, where `startYACY.sh` is in `~/.local/share/yacy`. On either, YaCy is found to be running where the process named in its own `yacy.running`, in its `DATA`, is running, a `yacy.running` being left behind where YaCy didn't shut down cleanly. It's stopped as YaCy's own `stopYACY.sh` stops it, by asking it through its API, which YaCy lets do from the same computer without a password unless its settings say otherwise, when the password is asked for.
 6. `startYACY.sh` needs `getopt`, from util-linux, which all but the most minimal Linux installs have.
 7. The disk image or tarball is left in `~/Downloads`, so as a second install doesn't download it again. On Linux, `~/Downloads` is made where there isn't one.
-8. `yacy uninstall` stops YaCy, where it's running, and removes:
+8. `yacy upgrade` compares the release YaCy records as installed, `ReleaseStub` in its `defaults/yacyBuild.properties`, with the latest on download.yacy.net, by version, then by when it was built, and does nothing where the latest isn't newer. Where it is, or where the release installed can't be told, it stops YaCy where it's running, removes it as `yacy uninstall` does, keeping its `DATA`, installs the latest as `yacy install` does, and starts it again where it was running. Java is left as it is, and the earlier disk image or tarball is left in `~/Downloads`.
+9. `yacy uninstall` stops YaCy, where it's running, and removes:
    1. YaCy: `YaCy.app` on macOS, and all of `~/.local/share/yacy` but its `DATA` on Linux.
    2. YaCy's `DATA`, holding its index, its settings and the peer's identity, only with `--data`. Otherwise it's kept, and said where, so as YaCy installed again is the same peer, with the same index. On macOS it's `~/Library/Application Support/net.yacy.YaCy`, apart from the app. On Linux it's `DATA` within `~/.local/share/yacy`.
    3. Adoptium's JRE, with its download, unless `--jre=keep` on Linux, and only with `--jre=remove` on macOS. On Linux it's in `~/.local/share/yacy-jre`, which nothing but `yacy` puts there, and isn't on `PATH`. On macOS it's in `~/Library/Java/JavaVirtualMachines`, where `java_home` offers it to every other program wanting Java, and where a JRE may not be one `yacy` put there. Where it's kept, it's said where. Java from a package manager is left on either, since something else may be relying upon it.
@@ -155,6 +158,7 @@ $ bundle install
 $ bundle exec ruby test/YaCy/MacOS_test.rb
 $ bundle exec ruby test/YaCy/Linux_test.rb
 $ bundle exec ruby test/YaCy/Process_test.rb
+$ bundle exec ruby test/YaCy/Release_test.rb
 $ bundle exec ruby test/Linux/PackageManager_test.rb
 $ bundle exec ruby test/Tarball_test.rb
 ```
